@@ -208,6 +208,12 @@ header.profile {
   margin-top: 4px;
 }
 
+.profile-handle a {
+  color: var(--orange);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
 .profile-badge {
   display: inline-flex;
   align-items: center;
