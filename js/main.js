@@ -165,3 +165,39 @@ function showToast() {
 
 // 4. Actualizar Año de Copyright
 document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+// 5. GoatCounter — tracking de enlaces externos
+document.querySelectorAll('a[target="_blank"]').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.goatcounter) {
+      goatcounter.count({
+        event: true,
+        title: link.querySelector('.btn-title')?.textContent || link.href
+      });
+    }
+  });
+});
+
+// 6. GoatCounter — tiempo en página
+(function() {
+  const start = Date.now();
+  let lastReported = 0;
+
+  setInterval(() => {
+    const elapsed = Math.floor((Date.now() - start) / 1000);
+    if (window.goatcounter && elapsed >= 10 && elapsed - lastReported >= 10) {
+      lastReported = elapsed;
+      goatcounter.count({ event: true, title: `tiempo: ${elapsed}s` });
+    }
+  }, 10000);
+
+  window.addEventListener('beforeunload', () => {
+    const elapsed = Math.floor((Date.now() - start) / 1000);
+    if (window.goatcounter && elapsed >= 5) {
+      navigator.sendBeacon(
+        'https://servidor-er.tail597577.ts.net/analytics/count',
+        JSON.stringify({ event: true, title: `tiempo-final: ${elapsed}s` })
+      );
+    }
+  });
+})();

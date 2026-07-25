@@ -96,7 +96,6 @@ body::before {
   opacity: 0;
   animation: springUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   animation-delay: calc(var(--stagger) * 100ms);
-  will-change: auto;
 }
 
 .skip-link {
@@ -305,7 +304,7 @@ section.links-group {
     inset 0 1.5px 0 rgba(255, 255, 255, 0.2),
     inset 0 -1.5px 0 rgba(255, 255, 255, 0.1),
     inset 0 0 7px 2.5px rgba(240, 97, 25, 0.05);
-  transition: all var(--transition);
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
   cursor: pointer;
 }
 
@@ -620,14 +619,6 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
   .animate-in {
     opacity: 1;
     animation: none;
@@ -635,6 +626,10 @@ footer {
 
   .avatar-ring {
     animation: none;
+  }
+
+  .btn-card {
+    transition: none;
   }
 
   #tsparticles {
