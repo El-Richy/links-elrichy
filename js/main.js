@@ -1,203 +1,183 @@
-const isMobile = window.innerWidth <= 768;
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* π/314 · El__Richy ~ AlgoTrader & IA Engineer */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-// 1. Carga Dinámica de tsParticles
-if (!prefersReducedMotion) {
-  const scriptParticles = document.createElement('script');
-  scriptParticles.src = "https://cdnjs.cloudflare.com/ajax/libs/tsparticles/2.12.0/tsparticles.bundle.min.js";
-  scriptParticles.integrity = "sha384-gZSNMuUgSbqcltOBBRNXCH+szg+2C69ISFyCk2w+xsZc0iFU+bIVPfYPmLwLtNzz";
-  scriptParticles.crossOrigin = "anonymous";
-  scriptParticles.defer = true;
-  
-  scriptParticles.onload = () => {
-    tsParticles.load("tsparticles", {
-      fullScreen: {
-        enable: false
-      },
-      particles: {
-        number: {
-          value: isMobile ? 15 : 60 // 15 partículas en móviles, 60 en escritorio
-        },
-        color: {
-          value: "#F0611A"
-        },
-        shape: {
-          type: "circle"
-        },
-        opacity: {
-          value: 1
-        },
-        size: {
-          value: 2
-        },
-        links: {
-          enable: !isMobile, // Desactivar conexiones en móvil para rendimiento fluido (Opción A)
-          distance: 160,
-          color: "#F0611A",
-          opacity: 0.5,
-          width: 1.5
-        },
-        move: {
-          enable: true,
-          speed: isMobile ? 0.4 : 0.6, // Velocidad ligeramente menor en móvil
-          direction: "none",
-          random: false,
-          straight: false,
-          outModes: {
-            default: "bounce"
-          }
-        }
-      },
-      interactivity: {
-        detectsOn: "canvas",
-        events: {
-          onHover: {
-            enable: !isMobile, // Desactivar interactividad al mover el dedo en móvil
-            mode: "grab"
-          },
-          resize: true
-        },
-        modes: {
-          grab: {
-            distance: 140,
-            links: {
-              opacity: 0.15
-            }
-          }
-        }
-      },
-      detectRetina: false
-    });
-  };
-  
-  scriptParticles.onerror = () => {
-    console.warn("No se pudo cargar tsParticles. Fondo animado desactivado.");
-  };
-  
-  document.body.appendChild(scriptParticles);
+if (!reduceMotion) {
+  requestAnimationFrame(startParticles);
 }
 
-// 2. Carga Dinámica de VanillaTilt (Solo en Escritorio)
-if (!isMobile) {
-  const scriptTilt = document.createElement('script');
-  scriptTilt.src = "https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js";
-  scriptTilt.integrity = "sha384-0k1dj5tm+KUH/4vkNk/i90XsjDA8Ltmt+ybcrFoH4t0dgv/WZsPpVBnkhcroX8UL";
-  scriptTilt.crossOrigin = "anonymous";
-  scriptTilt.defer = true;
-  
-  scriptTilt.onload = () => {
-    VanillaTilt.init(document.querySelectorAll(".btn-card"), {
-      max: 3,
-      speed: 800,
-      glare: true,
-      "max-glare": 0.08,
-      scale: 1.02,
-      easing: "cubic-bezier(.03,.98,.52,.99)"
-    });
-  };
-  
-  scriptTilt.onerror = () => {
-    console.warn("No se pudo cargar VanillaTilt. Efecto 3D desactivado.");
-  };
-  
-  document.body.appendChild(scriptTilt);
-
-  // Efecto Brillo (Mouse Glow) en Tarjetas - Solo Escritorio para evitar consumo CPU en móvil
-  document.querySelectorAll('.btn-card').forEach(card => {
-    card.addEventListener('mousemove', e => {
+if (canHover) {
+  document.querySelectorAll('.btn-card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
       const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
     });
   });
 }
 
-// 3. Copiado de Código con Fallback Robusto (HTTPS y HTTP local/viejo)
-document.querySelectorAll('.copy-badge').forEach(badge => {
-  badge.addEventListener('click', e => {
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const text = badge.getAttribute('data-copy');
-    copyText(text);
+    copyText(btn.getAttribute('data-copy') || '');
   });
 });
 
 function copyText(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text)
-      .then(showToast)
-      .catch(err => {
-        console.warn('Fallo Clipboard API, usando fallback: ', err);
-        fallbackCopyText(text);
-      });
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast(true)).catch(() => fallbackCopyText(text));
   } else {
     fallbackCopyText(text);
   }
 }
 
 function fallbackCopyText(text) {
-  const textarea = document.createElement("textarea");
+  const textarea = document.createElement('textarea');
   textarea.value = text;
-  textarea.style.position = "fixed"; // Previene scroll en la página
-  textarea.style.opacity = "0";
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
   document.body.appendChild(textarea);
   textarea.select();
   try {
-    const successful = document.execCommand('copy');
-    if (successful) {
-      showToast();
-    } else {
-      console.error('No se pudo copiar el texto con el comando fallback');
-    }
+    showToast(document.execCommand('copy'));
   } catch (err) {
-    console.error('Error en fallback de copiado: ', err);
+    console.error('No se pudo copiar:', err);
+    showToast(false);
   }
   document.body.removeChild(textarea);
 }
 
-function showToast() {
-  const toast = document.getElementById("toast");
-  toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 2500);
+function showToast(ok) {
+  const toast = document.getElementById('toast');
+  const msg = document.getElementById('toast-msg');
+  if (!toast || !msg) return;
+  msg.textContent = ok ? 'Código copiado' : 'No se pudo copiar';
+  toast.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-// 4. Actualizar Año de Copyright
-document.getElementById("footer-year").textContent = new Date().getFullYear();
+const yearEl = document.getElementById('footer-year');
+if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-// 5. GoatCounter — tracking de enlaces externos
-document.querySelectorAll('a[target="_blank"]').forEach(link => {
-  link.addEventListener('click', () => {
-    if (window.goatcounter) {
-      goatcounter.count({
-        event: true,
-        title: link.querySelector('.btn-title')?.textContent || link.href
-      });
+function startParticles() {
+  const host = document.getElementById('particles');
+  if (!host) return;
+
+  const canvas = document.createElement('canvas');
+  host.appendChild(canvas);
+  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+  if (!ctx) return;
+
+  const mobile = window.innerWidth <= 768;
+  const count = mobile ? 18 : 52;
+  const linkDist = mobile ? 0 : 160;
+  const grabDist = mobile ? 0 : 140;
+  const speed = mobile ? 0.4 : 0.55;
+  const rgb = '240, 97, 26';
+
+  let w = 0;
+  let h = 0;
+  let raf = 0;
+  let mx = -9999;
+  let my = -9999;
+  const particles = [];
+
+  function resize() {
+    const dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of particles) {
+      p.x = Math.min(Math.max(p.x, 0), w);
+      p.y = Math.min(Math.max(p.y, 0), h);
+    }
+  }
+
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * (window.innerWidth || 1),
+      y: Math.random() * (window.innerHeight || 1),
+      vx: (Math.random() - 0.5) * speed,
+      vy: (Math.random() - 0.5) * speed
+    });
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x <= 0 || p.x >= w) p.vx *= -1;
+      if (p.y <= 0 || p.y >= h) p.vy *= -1;
+
+      if (linkDist) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const dist = dx * dx + dy * dy;
+          const max = linkDist * linkDist;
+          if (dist < max) {
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - Math.sqrt(dist) / linkDist) * 0.5})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      if (grabDist) {
+        const dx = p.x - mx;
+        const dy = p.y - my;
+        const dist = Math.hypot(dx, dy);
+        if (dist < grabDist) {
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / grabDist) * 0.22})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mx, my);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = `rgb(${rgb})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    raf = requestAnimationFrame(tick);
+  }
+
+  resize();
+  tick();
+
+  window.addEventListener('resize', resize, { passive: true });
+
+  if (grabDist) {
+    window.addEventListener('pointermove', (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+    }, { passive: true });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (!raf) {
+      raf = requestAnimationFrame(tick);
     }
   });
-});
-
-// 6. GoatCounter — tiempo en página
-(function() {
-  const start = Date.now();
-  let lastReported = 0;
-
-  setInterval(() => {
-    const elapsed = Math.floor((Date.now() - start) / 1000);
-    if (window.goatcounter && elapsed >= 10 && elapsed - lastReported >= 10) {
-      lastReported = elapsed;
-      goatcounter.count({ event: true, title: `tiempo: ${elapsed}s` });
-    }
-  }, 10000);
-
-  window.addEventListener('beforeunload', () => {
-    const elapsed = Math.floor((Date.now() - start) / 1000);
-    if (window.goatcounter && elapsed >= 5) {
-      navigator.sendBeacon(
-        'https://servidor-er.tail597577.ts.net/analytics/count',
-        JSON.stringify({ event: true, title: `tiempo-final: ${elapsed}s` })
-      );
-    }
-  });
-})();
+}

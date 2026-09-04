@@ -1,0 +1,16 @@
+{
+  "name": "Sebastian · El Richy",
+  "short_name": "El Richy",
+  "description": "Trader algorítmico. Datos, no predicciones.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0C0C0C",
+  "theme_color": "#0C0C0C",
+  "icons": [
+    {
+      "src": "img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

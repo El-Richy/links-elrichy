@@ -9,10 +9,8 @@
       <feComposite in="SourceGraphic" in2="blur" operator="over" />
     </filter>
   </defs>
-  <!-- Background -->
+  <!-- π/314 · El__Richy ~ AlgoTrader & IA Engineer -->
   <rect width="512" height="512" rx="128" fill="#111111" />
-  
-  <!-- Content - Minimalist Chart/Line motif -->
   <g filter="url(#glow)">
     <path d="M 140 360 L 240 240 L 300 290 L 380 160" 
           stroke="url(#grad)" 
